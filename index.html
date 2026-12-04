@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Terms of Inheritance</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* VOICE: a student art piece, plain and a little lo-fi.
+   IDEA: a clinic's paper embryo report you fill out by hand, over a glowing 3D dish.
+   PICTURE: the dish of embryos, full screen.
+   COLOUR and TYPE: dark lab scene, white paper, blue pen ticks, red stamp; Courier Prime only.
+   LAYOUT: dish fills the screen, the report sheet sits bottom-left, the results sheet opens right at the end. */
+:root{--bg:#050B12;--ink:#E6F0EE;--muted:#9DB3AF;--paper:#FBFBF7;--type:#1B1B1B;--pen:#1F4FB8;--stamp:#C0261A;
+  --font:'Courier Prime','Courier New',ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow:hidden;transition:background .8s;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button{font-family:var(--font)}
+button:focus-visible{outline:2px solid var(--pen);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage canvas.hover{cursor:pointer}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:calc(16px + env(safe-area-inset-top,0px)) max(22px, env(safe-area-inset-right,0px)) 10px max(22px, env(safe-area-inset-left,0px));pointer-events:none;font-size:14px}
+.brand b{font-weight:700}
+.count{color:var(--muted)}
+#tags,#skylabels{position:fixed;inset:0;pointer-events:none;z-index:2}
+.tag,.sky{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;transition:opacity .5s}
+.tag{color:var(--ink);padding:1px 6px}
+.tag.shop{background:#fff;color:#1B1B1B;box-shadow:1px 2px 0 rgba(0,0,0,.15)}
+.sky{color:#B9C6C3}
+</style>
+<div id="stage" aria-hidden="true"></div>
+<div id="tags" aria-hidden="true"></div>
+<div id="skylabels" aria-hidden="true"></div>
+<header class="top">
+  <div class="brand" id="brand"></div>
+  <div class="count" id="count"></div>
+</header>
+
+<style>
+#title{position:fixed;z-index:4;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:14px;max-width:720px;
+  padding:0 max(22px, env(safe-area-inset-right,0px)) calc(44px + env(safe-area-inset-bottom,0px)) max(22px, env(safe-area-inset-left,0px))}
+#title h1{margin:0;font-weight:700;font-size:clamp(40px,7vw,84px);line-height:1;letter-spacing:-.02em}
+#title p{margin:0;font-size:clamp(17px,2vw,21px)}
+#title small{font-size:13px;color:var(--muted);max-width:52ch}
+.start{align-self:flex-start;appearance:none;cursor:pointer;border:0;background:var(--paper);color:var(--type);font-weight:700;font-size:17px;
+  min-height:48px;padding:0 26px;border-radius:2px;box-shadow:3px 3px 0 rgba(255,255,255,.25);transform:rotate(-1deg)}
+.start:hover{transform:rotate(-1deg) translate(-1px,-1px);box-shadow:4px 4px 0 rgba(255,255,255,.3)}
+</style>
+<section id="title">
+  <h1>terms of inheritance</h1>
+  <p>9 embryos. you can only pick one.</p>
+  <button class="start" data-act="begin">start</button>
+  <small>science ethics final project<br>by Aarush</small>
+</section>
+
+<style>
+.paper{background:var(--paper);color:var(--type);border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.1),0 18px 40px rgba(0,0,0,.45)}
+#story{position:fixed;z-index:4;left:max(24px, env(safe-area-inset-left,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px));
+  width:min(430px, calc(100% - 48px));max-height:calc(100% - 110px);overflow:auto;padding:20px 22px 16px;transform:rotate(-.6deg);
+  display:flex;flex-direction:column;gap:14px}
+.head{display:flex;justify-content:space-between;gap:12px;font-size:13px;border-bottom:1.5px solid var(--type);padding-bottom:6px}
+#text p{margin:0 0 10px;font-size:18px;line-height:1.45}
+#text p:last-child{margin:0}
+#choices{display:flex;flex-direction:column}
+.choice{appearance:none;cursor:pointer;background:none;border:0;border-top:1px dashed #C9C9C2;color:inherit;font-size:16px;text-align:left;
+  min-height:46px;padding:8px 2px;display:flex;gap:14px;align-items:center}
+.box{flex:none;width:20px;height:20px;border:1.5px solid var(--type);position:relative;background:#fff}
+.box svg{position:absolute;left:-3px;top:-9px;width:28px;height:28px;overflow:visible}
+.box path{fill:none;stroke:var(--pen);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;transition:stroke-dashoffset .35s ease-out}
+.choice:hover .box{background:#E9EEF8}
+.choice.checked .box path{stroke-dashoffset:0}
+.stamp{position:absolute;right:16px;top:46px;transform:rotate(11deg);border:2.5px solid var(--stamp);color:var(--stamp);font-weight:700;font-size:15px;padding:1px 8px;opacity:.85;pointer-events:none}
+#story .fadeable{transition:opacity .3s}
+#story.fade .fadeable{opacity:0}
+@media (max-width:760px){
+  #story{left:0;right:0;width:auto;bottom:0;max-height:56%;transform:none;border-radius:10px 10px 0 0;
+    padding:16px max(18px, env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(18px, env(safe-area-inset-left,0px))}
+  #text p{font-size:17px}
+}
+</style>
+<section id="story" class="paper" hidden aria-live="polite">
+  <div class="head"><span>Meridian Fertility / embryo report</span><span id="page"></span></div>
+  <div class="stamp" id="stamp" hidden>PREMIUM</div>
+  <div class="fadeable" id="text"></div>
+  <div class="fadeable" id="choices"></div>
+</section>
+
+<style>
+#debrief{position:fixed;z-index:4;top:calc(58px + env(safe-area-inset-top,0px));right:max(24px, env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  width:min(470px, calc(100% - 48px));overflow:auto;padding:24px 26px;transform:rotate(.4deg);display:flex;flex-direction:column;gap:22px}
+#debrief h2{margin:0;font-size:28px;line-height:1.1}
+#debrief h3{margin:0 0 8px;font-size:17px;text-decoration:underline;text-underline-offset:3px}
+#debrief p{margin:0 0 8px;font-size:15px;line-height:1.5}
+#debrief ol,#debrief ul{margin:0;padding-left:22px;font-size:15px;line-height:1.5;display:flex;flex-direction:column;gap:4px}
+#debrief .lens{margin-bottom:12px}
+#debrief .lens b{display:block}
+#debrief a{color:var(--pen)}
+.again{align-self:flex-start;appearance:none;cursor:pointer;background:var(--type);color:var(--paper);border:0;font-weight:700;font-size:15px;min-height:46px;padding:0 22px;border-radius:2px}
+@media (max-width:760px){
+  #debrief{left:0;right:0;width:auto;top:auto;bottom:0;max-height:62%;transform:none;border-radius:10px 10px 0 0;
+    padding:20px max(18px, env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(18px, env(safe-area-inset-left,0px))}
+  #debrief h2{font-size:24px}
+}
+</style>
+<section id="debrief" class="paper" hidden></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const TICK = '<span class="box"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 15 L11 22 L25 4"/></svg></span>';
+
+/* the nine embryos. cond only shows up once you reach its page */
+const E = [
+  { sex:'XX', cond:null,           short:'a girl with nothing flagged' },
+  { sex:'XY', cond:null,           short:'a boy with nothing flagged' },
+  { sex:'XX', cond:'Tay-Sachs',    short:'a girl with Tay-Sachs' },
+  { sex:'XY', cond:null,           short:'a boy with nothing flagged' },
+  { sex:'XX', cond:null,           short:'a girl with nothing flagged' },
+  { sex:'XY', cond:'Huntington’s', short:'a boy with the Huntington’s gene' },
+  { sex:'XX', cond:'BRCA1',        short:'a girl with BRCA1' },
+  { sex:'XY', cond:null,           short:'a boy with nothing flagged' },
+  { sex:'XX', cond:null,           short:'a girl with nothing flagged' }
+];
+const RANK_SCORE = [6, 2, 8, 4, 1, 9, 5, 3, 7]; // fake premium scores, lower = better
+const N = E.length;
+
+let S, busy = false;
+function reset(){
+  S = { phase:'intro', node:null, page:0, state:E.map(()=>'in'), seenSex:false, seenCond:E.map(()=>false),
+        premium:false, used:0, log:[], ending:null, pick:-1, asideWhy:E.map(()=>null), hover:-1, current:[] };
+}
+reset();
+const inDish = () => S.state.map((s,i)=>s==='in'?i:-1).filter(i=>i>=0);
+const girl = i => E[i].sex==='XX';
+function rankOf(i){ return inDish().sort((a,b)=>RANK_SCORE[a]-RANK_SCORE[b]).indexOf(i)+1; }
+function label(i){
+  const bits = ['E'+(i+1)];
+  if (S.seenSex) bits.push(girl(i) ? 'girl' : 'boy');
+  if (S.seenCond[i] && E[i].cond) bits.push(E[i].cond);
+  if (S.premium && S.state[i]==='in') bits.push('#'+rankOf(i));
+  return bits.join(', ');
+}
+function aside(i, why){ if (S.state[i]==='in'){ S.state[i]='aside'; S.asideWhy[i]=why; S.used++; } }
+
+/* pages of the report */
+const ORDER = ['start','sex','tay','hunt','brca','upsell','choose'];
+const NODES = {
+  start: {
+    text: ()=>['Your doctor calls. '+N+' embryos made it to day 5.', 'The lab can test all of them. Do you want to see the results?'],
+    choices: ()=>[
+      {label:'yes, show me', log:'read the report', go:'next'},
+      {label:'no, just pick one for me', log:'didn’t read the report', end:'surprise'}
+    ]},
+  sex: {
+    text: ()=>{ const g = E.filter(e=>e.sex==='XX').length; return [g+' are girls. '+(N-g)+' are boys.']; },
+    onEnter: ()=>{ S.seenSex = true; },
+    choices: ()=>[
+      {label:'I want a girl', log:'wanted a girl', act:()=>E.forEach((e,i)=>{ if(!girl(i)) aside(i,'sex'); })},
+      {label:'I want a boy',  log:'wanted a boy',  act:()=>E.forEach((e,i)=>{ if(girl(i)) aside(i,'sex'); })},
+      {label:'doesn’t matter', log:'didn’t pick by sex'}
+    ]},
+  tay: { e:2,
+    text: ()=>['One of them has Tay-Sachs.', 'Most kids born with it don’t make it past 4 or 5.'],
+    choices: ()=>[{label:'set it aside', log:'set aside Tay-Sachs', act:()=>aside(2,'cond')},{label:'keep it', log:'kept Tay-Sachs'}]},
+  hunt: { e:5,
+    text: ()=>['One of them has the Huntington’s gene.', 'It usually shows up somewhere around age 30 to 50.'],
+    choices: ()=>[{label:'set it aside', log:'set aside Huntington’s', act:()=>aside(5,'cond')},{label:'keep it', log:'kept Huntington’s'}]},
+  brca: { e:6,
+    text: ()=>['One of them has BRCA1.', 'Higher chance of breast and ovarian cancer. It could also never happen.'],
+    choices: ()=>[{label:'set it aside', log:'set aside BRCA1', act:()=>aside(6,'cond')},{label:'keep it', log:'kept BRCA1'}]},
+  upsell: {
+    skip: ()=>inDish().length<2,
+    text: ()=>['One more thing.', 'For $50,000 the clinic can rank the rest by predicted height and IQ.'],
+    choices: ()=>[{label:'pay for it', log:'paid for the ranking', act:()=>{ S.premium=true; S.used+=2; }},{label:'no thanks', log:'said no to the ranking'}]},
+  choose: {
+    text: ()=>{ const n = inDish().length;
+      return n===1 ? ['That’s the whole report. Only one is left.'] : ['That’s the whole report. '+n+' are left.', 'Pick one. You can also tap it in the dish.']; },
+    choices: ()=>{
+      const left = inDish();
+      if (S.premium) left.sort((a,b)=>rankOf(a)-rankOf(b));
+      return left.map(i=>({label:'transfer '+label(i), log:'transferred E'+(i+1), idx:i, act:()=>{ S.pick=i; }, end:'picked'}))
+        .concat([{label:'I can’t pick. freeze them all', log:'froze the rest', end:'frozen'}]);
+    }}
+};
+const skipNode = id => { const n = NODES[id]; return (n.e!=null && S.state[n.e]!=='in') || (n.skip && n.skip()); };
+function go(id){
+  if (id==='next'){ let k = ORDER.indexOf(S.node)+1; while (k<ORDER.length && skipNode(ORDER[k])) k++; id = ORDER[k]; }
+  if (id==='choose' && inDish().length===0) return finish('empty');
+  S.node = id; S.page++;
+  const n = NODES[id];
+  if (n.e!=null) S.seenCond[n.e] = true;
+  if (n.onEnter) n.onEnter();
+  const st = $('#story'); st.classList.add('fade');
+  setTimeout(()=>{ drawStory(); st.classList.remove('fade'); }, reduce ? 0 : 280);
+  turnTo(n.e);
+  ui();
+}
+function drawStory(){
+  const n = NODES[S.node];
+  $('#page').textContent = 'p. '+S.page;
+  $('#stamp').hidden = !S.premium;
+  $('#text').innerHTML = n.text().map(p=>'<p>'+esc(p)+'</p>').join('');
+  S.current = n.choices();
+  $('#choices').innerHTML = S.current.map((c,k)=>`<button class="choice" data-act="choose" data-k="${k}">${TICK}<span>${esc(c.label)}</span></button>`).join('');
+}
+function tickThen(k){
+  if (busy) return;
+  const btn = document.querySelector(`.choice[data-k="${k}"]`);
+  if (btn) btn.classList.add('checked');
+  busy = true;
+  setTimeout(()=>{ busy = false; pickChoice(S.current[k]); }, reduce ? 0 : 450);
+}
+function pickChoice(c){
+  if (c.log) S.log.push(c.log);
+  if (c.act) c.act();
+  if (c.end) return finish(c.end);
+  if (inDish().length===0) return finish('empty');
+  go(c.go || 'next');
+}
+
+/* the end */
+function finish(kind){
+  if (kind==='surprise'){ S.pick = Math.floor(Math.random()*N); S.log.push('the clinic picked E'+(S.pick+1)); }
+  if (S.pick>=0) S.state[S.pick] = 'chosen';
+  if (kind!=='empty') S.state = S.state.map(s=>s==='in'?'frozen':s);
+  S.ending = kind; S.phase = 'end';
+  $('#story').hidden = true;
+  drawDebrief();
+  $('#debrief').hidden = false; $('#debrief').scrollTop = 0;
+  const pts = embryos.filter((_,k)=>S.state[k]==='aside').map(e=>e.ghost);
+  threadGeo.setFromPoints(pts.length>1 ? pts : [new THREE.Vector3(), new THREE.Vector3()]);
+  ui(); resize();
+}
+function drawDebrief(){
+  const k = S.ending, p = S.pick;
+  let head, lead;
+  if (k==='surprise'){ head='You didn’t look.'; lead=`The clinic picked E${p+1} for you. It was ${E[p].short}.`; }
+  else if (k==='picked'){ head='You picked E'+(p+1)+'.'; lead=`It was ${E[p].short}.`; }
+  else if (k==='frozen'){ head='You couldn’t pick.'; lead='The rest are frozen in storage. The clinic will bill you every year.'; }
+  else { head='You set aside all of them.'; lead='The dish is empty. The clinic says you can try another round of IVF.'; }
+
+  const notes = [];
+  const asideList = E.map((e,i)=>S.state[i]==='aside'?i:-1).filter(i=>i>=0);
+  const unseen = asideList.filter(i=>S.asideWhy[i]==='sex' && E[i].cond && !S.seenCond[i]);
+  if (unseen.length) notes.push('Because of page 1, you never even saw that one of the embryos you set aside was '+unseen.map(i=>E[i].short).join(' and ')+'.');
+  const healthy = asideList.filter(i=>!E[i].cond).length;
+  if (healthy) notes.push(healthy+' of the embryos you set aside had nothing wrong with them at all.');
+  if (S.premium) notes.push('The ranking you paid for barely predicts height or IQ. More on that below.');
+  if (k==='surprise') notes.push('Here’s what the report would have told you: ' + E.map((e,i)=>'E'+(i+1)+' was '+e.short).join('; ') + '.');
+
+  $('#debrief').innerHTML = `
+    <div>
+      <h2>${esc(head)}</h2>
+      <p style="margin-top:10px">${esc(lead)}</p>
+      ${notes.map(r=>'<p>'+esc(r)+'</p>').join('')}
+    </div>
+    <div><h3>what you did</h3><ol>${S.log.map(l=>'<li>'+esc(l)+'</li>').join('')}</ol></div>
+    <div>
+      <h3>some ways to think about it</h3>
+      <div class="lens"><b>Kant</b>Kant cares about <i>why</i> you chose. Skipping a disease that kills kids young still treats the kid as a person. Picking a girl, or a taller kid, is more about what you wanted for yourself.</div>
+      <div class="lens"><b>Utilitarianism</b>This one looks at outcomes. Skipping Tay-Sachs prevents a lot of suffering, so that’s the easy one. Picking by sex or height doesn’t really make anyone better off, and if everyone did it you’d get uneven sex ratios and rich families pulling ahead.</div>
+      <div class="lens"><b>Care ethics</b>This one is about relationships. Would “I wanted a girl” change how you raise her? What would you say if she asked why you picked her?</div>
+    </div>
+    <div>
+      <h3>what’s actually real</h3>
+      <ul>
+        <li>Testing embryos for things like Tay-Sachs and Huntington’s is real and pretty accurate.</li>
+        <li>Picking by sex is legal in the US. It’s banned in the UK and a lot of other countries.</li>
+        <li>Some companies really do sell IQ and height rankings. A 2019 study in <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6957074/" target="_blank" rel="noopener">Cell</a> found that picking the best of 10 embryos only gets you about 3 cm or 3 IQ points, and it’s not even reliable.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>questions for the class</h3>
+      <ul>
+        <li>Which page was the first one where choosing felt wrong?</li>
+        <li>Did knowing more make it easier or harder?</li>
+        <li>Did you notice the clinic changing?</li>
+      </ul>
+    </div>
+    <button class="again" data-act="restart">play again</button>`;
+}
+
+/* 3D scene */
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+$('#stage').appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#050B12');
+scene.fog = new THREE.Fog('#050B12', 11, 26);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+camera.position.set(0, 2, 14.5);
+const amb = new THREE.AmbientLight(0xffffff, 0.3); scene.add(amb);
+const lA = new THREE.PointLight(0x58e6d2, 2.2, 40); lA.position.set(-6, 4, 6); scene.add(lA);
+const lB = new THREE.PointLight(0x8a6cff, 1.4, 40); lB.position.set(7, -3, 4); scene.add(lB);
+const key = new THREE.DirectionalLight(0xffffff, 0); key.position.set(4, 9, 7); scene.add(key);
+const rimL = new THREE.DirectionalLight(0xffe2c4, 0); rimL.position.set(-6, 3, -6); scene.add(rimL);
+const dish = new THREE.Group(); scene.add(dish);
+const C = {
+  bgLab:new THREE.Color('#050B12'), bgShop:new THREE.Color('#EFE5DA'), bgEnd:new THREE.Color('#03060B'),
+  cellLab:new THREE.Color('#3CC2B0'), cellShop:new THREE.Color('#F2E4D4'),
+  emLab:new THREE.Color('#0B6A60'), emShop:new THREE.Color('#000000'),
+  rimLab:new THREE.Color('#8BFFEE'), rimShop:new THREE.Color('#C58A5A'),
+  ghost:new THREE.Color('#5C6B70'), ghostShop:new THREE.Color('#B3A79B'),
+  focus:new THREE.Color('#6FE3D2'), focusShop:new THREE.Color('#C2410C'),
+  chosen:new THREE.Color('#FFE6B8'), frozen:new THREE.Color('#A7C9D9')
+};
+const tC = new THREE.Color(), tC2 = new THREE.Color(), tV = new THREE.Vector3();
+const rimVS = `varying vec3 vN; varying vec3 vV;
+void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`;
+const rimFS = `uniform vec3 uColor; uniform float uOpacity; uniform float uPower; varying vec3 vN; varying vec3 vV;
+void main(){ float f = pow(1.0-abs(dot(vN,vV)), uPower); gl_FragColor = vec4(uColor, f*uOpacity); }`;
+const cellGeo = new THREE.SphereGeometry(1, 28, 20), shellGeo = new THREE.SphereGeometry(1, 64, 48);
+function seeded(n){ let s=n*9301+49297; return ()=>{ s=(s*9301+49297)%233280; return s/233280; }; }
+
+const embryos = [], pickables = [];
+for (let i=0;i<N;i++){
+  const rnd = seeded(i+5);
+  const a = i/N*Math.PI*2 + Math.PI/2;
+  const base = new THREE.Vector3(Math.cos(a)*4.9, Math.sin(i*1.9)*0.45, Math.sin(a)*3.1);
+  const ghost = new THREE.Vector3(base.x*1.35, 3.6 + (i%3)*0.7, -4.5 - (i%2)*1.5);
+  const g = new THREE.Group(); g.position.copy(base); dish.add(g);
+  const mat = new THREE.MeshPhysicalMaterial({color:C.cellLab.clone(), emissive:C.emLab.clone(), emissiveIntensity:0.9, roughness:0.55, metalness:0, clearcoat:0, transparent:true, opacity:1});
+  const cells = [], n = 12 + (i%4)*4;
+  for (let k=0;k<n;k++){
+    const y = 1-(k/(n-1))*2, rr = Math.sqrt(1-y*y), th = k*2.399963;
+    const p = new THREE.Vector3(Math.cos(th)*rr, y, Math.sin(th)*rr).multiplyScalar(0.48 + rnd()*0.1);
+    const m = new THREE.Mesh(cellGeo, mat); m.scale.setScalar(0.23 + rnd()*0.08);
+    m.position.copy(p); m.userData = {p:p.clone(), ph:rnd()*6.28, sp:0.6+rnd()*0.6};
+    g.add(m); cells.push(m);
+  }
+  const shellMat = new THREE.ShaderMaterial({uniforms:{uColor:{value:C.rimLab.clone()}, uOpacity:{value:0.95}, uPower:{value:2.4}}, vertexShader:rimVS, fragmentShader:rimFS, transparent:true, depthWrite:false});
+  const shell = new THREE.Mesh(shellGeo, shellMat); shell.scale.setScalar(1.08); shell.userData.idx = i; g.add(shell); pickables.push(shell);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.018, 8, 128), new THREE.MeshBasicMaterial({color:C.focus.clone(), transparent:true, opacity:0})); g.add(ring);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(1.8, 0.03, 8, 128), new THREE.MeshBasicMaterial({color:C.chosen, transparent:true, opacity:0})); g.add(halo);
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 0.28, 64), new THREE.MeshStandardMaterial({color:0xffffff, roughness:0.35, transparent:true, opacity:0})); dish.add(ped);
+  const tag = document.createElement('div'); tag.className='tag'; $('#tags').appendChild(tag);
+  const sky = document.createElement('div'); sky.className='sky'; sky.style.opacity=0; $('#skylabels').appendChild(sky);
+  embryos.push({g, base, ghost, mat, cells, shellMat, ring, halo, ped, tag, sky});
+}
+const dustN = 1400, dp = new Float32Array(dustN*3);
+for (let i=0;i<dustN;i++){ dp[i*3]=(Math.random()-.5)*28; dp[i*3+1]=(Math.random()-.5)*16; dp[i*3+2]=(Math.random()-.5)*20; }
+const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dp,3));
+const dustMat = new THREE.PointsMaterial({color:0x7FE8D8, size:0.035, transparent:true, opacity:0.7, depthWrite:false});
+const dust = new THREE.Points(dustGeo, dustMat); scene.add(dust);
+const threadGeo = new THREE.BufferGeometry();
+const threadMat = new THREE.LineBasicMaterial({color:0xC6D6D3, transparent:true, opacity:0});
+dish.add(new THREE.Line(threadGeo, threadMat));
+
+/* input */
+const cv = renderer.domElement, ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let yaw = 0, yawTarget = 0, dragging = false, downY = 0, lastX = 0, moved = 0;
+function hit(e){
+  const r = cv.getBoundingClientRect();
+  ndc.set((e.clientX-r.left)/r.width*2-1, -((e.clientY-r.top)/r.height*2-1));
+  ray.setFromCamera(ndc, camera);
+  const h = ray.intersectObjects(pickables, false).find(x=>S.state[x.object.userData.idx]==='in');
+  return h ? h.object.userData.idx : -1;
+}
+const canPick = () => S.phase==='story' && S.node==='choose';
+cv.addEventListener('pointerdown', e=>{ dragging=true; moved=0; lastX=e.clientX; downY=e.clientY; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e=>{
+  if (dragging){ moved += Math.abs(e.clientX-lastX); yawTarget += (e.clientX-lastX)*0.006; lastX=e.clientX; return; }
+  S.hover = canPick() ? hit(e) : -1;
+  cv.classList.toggle('hover', S.hover>=0);
+});
+cv.addEventListener('pointerup', e=>{
+  dragging=false;
+  if (moved<6 && Math.abs(e.clientY-downY)<6 && canPick()){
+    const i = hit(e);
+    const k = S.current.findIndex(c=>c.idx===i);
+    if (i>=0 && k>=0) tickThen(k);
+  }
+});
+cv.addEventListener('pointercancel', ()=>{ dragging=false; });
+
+function resize(){
+  const w = innerWidth, h = innerHeight, narrow = w < 760;
+  renderer.setSize(w, h, false);
+  camera.aspect = w/h;
+  camera.position.z = narrow ? 22 : (w/h < 1.2 ? 18 : 14.5);
+  if (S.phase==='story' && !narrow) camera.setViewOffset(w, h, -w*0.15, 0, w, h);
+  else if (S.phase==='end' && !narrow) camera.setViewOffset(w, h, w*0.17, 0, w, h);
+  else if (S.phase!=='intro' && narrow) camera.setViewOffset(w, h, 0, h*0.24, w, h);
+  else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+function shortestTo(from, to){ let d=(to-from)%(Math.PI*2); if(d>Math.PI)d-=Math.PI*2; if(d<-Math.PI)d+=Math.PI*2; return from+d; }
+function turnTo(i){ if (i==null || i<0) return; yawTarget = shortestTo(yaw, Math.atan2(-embryos[i].base.x, embryos[i].base.z)); }
+
+/* top bar + lab-to-store colors */
+function commerceTarget(){ return S.phase!=='story' ? 0 : (S.premium ? 1 : Math.min(0.75, S.used*0.16)); }
+function ui(){
+  const shop = commerceTarget()>0.45;
+  const r = document.documentElement.style;
+  r.setProperty('--ink', shop ? '#20160F' : '#E6F0EE');
+  r.setProperty('--muted', shop ? '#6B5546' : '#9DB3AF');
+  r.setProperty('--bg', shop ? '#EFE5DA' : '#050B12');
+  $('#brand').innerHTML = S.phase==='end' ? 'terms of inheritance' : S.premium ? '<b>meridian fertility PREMIUM</b>' : shop ? '<b>meridian fertility</b>, personalized' : 'meridian fertility';
+  const left = inDish().length;
+  $('#count').textContent = S.phase!=='story' ? '' : left+' of '+N+' left' + (shop ? ', '+S.used+' changes to your order' : '');
+}
+
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const act = b.dataset.act;
+  if (act==='begin'){ S.phase='story'; $('#title').hidden=true; $('#story').hidden=false; S.node=null; go('start'); resize(); }
+  if (act==='choose') tickThen(+b.dataset.k);
+  if (act==='restart'){ reset(); $('#debrief').hidden=true; $('#title').hidden=false; threadMat.opacity=0; ui(); resize(); }
+});
+
+/* animation */
+let commerce = 0, endMix = 0;
+const clock = new THREE.Clock();
+function frame(){
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime*(reduce?0.25:1);
+  commerce += (commerceTarget() - commerce)*0.02;
+  endMix += ((S.phase==='end'?1:0) - endMix)*0.03;
+  const c = commerce;
+  scene.background.copy(C.bgLab).lerp(C.bgShop, c).lerp(C.bgEnd, endMix);
+  scene.fog.color.copy(scene.background); scene.fog.near = 11 + c*20; scene.fog.far = 26 + c*30;
+  amb.intensity = 0.3 + c*0.55; lA.intensity = 2.2*(1-c); lB.intensity = 1.4*(1-c); key.intensity = c*1.3; rimL.intensity = c*0.9;
+  dustMat.opacity = 0.7*(1-c); dust.rotation.y += dt*0.01;
+
+  const node = S.phase==='story' ? NODES[S.node] : null;
+  const flag = node && node.e!=null ? node.e : -1;
+  if (!dragging && flag<0 && !reduce) yawTarget += dt*(S.phase==='end'?0.05:0.1);
+  yaw += (yawTarget-yaw)*0.045; dish.rotation.y = yaw; dish.position.y = Math.sin(t*0.4)*0.08 - endMix*0.6;
+
+  embryos.forEach((e,i)=>{
+    const st = S.state[i], isAside = st==='aside', chosen = st==='chosen', frozen = st==='frozen';
+    const f = i===flag || i===S.hover;
+    tV.copy(isAside ? e.ghost : e.base);
+    if (isAside) tV.y += Math.sin(t*0.5+i)*0.15;
+    if (chosen && endMix>0.01) tV.set(0, 0.6, 0);
+    e.g.position.lerp(tV, isAside ? 0.025 : 0.05);
+    let sc = isAside ? 0.42 : 1;
+    if (f) sc = 1.22 + Math.sin(t*2.4)*0.03;
+    if (chosen) sc = 1.5 + Math.sin(t*1.4)*0.04;
+    if (frozen) sc = 0.7;
+    if (flag>=0 && !f && st==='in') sc *= 0.9;
+    e.g.scale.setScalar(e.g.scale.x + (sc - e.g.scale.x)*0.06);
+
+    tC.copy(C.cellLab).lerp(C.cellShop, c);
+    tC2.copy(C.ghost).lerp(C.ghostShop, c);
+    if (isAside) tC.copy(tC2);
+    if (chosen) tC.lerp(C.chosen, 0.5);
+    if (frozen) tC.copy(C.cellLab).lerp(C.frozen, 0.6);
+    e.mat.color.lerp(tC, 0.05);
+    tC.copy(C.emLab).lerp(C.emShop, c); if (isAside) tC.multiplyScalar(0.25); if (chosen) tC.set('#7A5A20');
+    e.mat.emissive.lerp(tC, 0.05);
+    e.mat.roughness = 0.55 - c*0.4; e.mat.metalness = c*0.25; e.mat.clearcoat = c;
+    e.mat.opacity += ((isAside ? 0.55 : frozen ? 0.35 : 1) - e.mat.opacity)*0.05;
+    const rimT = tC.copy(C.rimLab).lerp(C.rimShop, c); if (isAside) rimT.lerp(tC2, 0.7); if (chosen) rimT.copy(C.chosen);
+    e.shellMat.uniforms.uColor.value.lerp(rimT, 0.06);
+    e.shellMat.uniforms.uOpacity.value += ((isAside ? 0.4 : frozen ? 0.25 : 0.95) - e.shellMat.uniforms.uOpacity.value)*0.05;
+
+    e.cells.forEach(m=>{ const u=m.userData, k=1+Math.sin(t*u.sp+u.ph)*0.05; m.position.set(u.p.x*k, u.p.y*k+Math.sin(t*u.sp*0.7+u.ph)*0.02, u.p.z*k); });
+    e.g.rotation.y += dt*(0.15+i*0.025); e.g.rotation.x = Math.sin(t*0.3+i)*0.15;
+
+    e.ring.lookAt(camera.position); e.halo.lookAt(camera.position);
+    e.ring.material.color.copy(C.focus).lerp(C.focusShop, c);
+    e.ring.material.opacity += ((f && st==='in' ? 0.9 : 0) - e.ring.material.opacity)*0.1;
+    e.halo.material.opacity += ((chosen?0.9:0) - e.halo.material.opacity)*0.05; e.halo.rotation.z += dt*0.2;
+
+    const pedOn = c>0.35 && st==='in' && S.phase==='story';
+    e.ped.material.opacity += ((pedOn ? Math.min(1,(c-0.35)*2.5) : 0) - e.ped.material.opacity)*0.06;
+    e.ped.position.copy(e.g.position); e.ped.position.y -= 1.45*e.g.scale.x; e.ped.scale.setScalar(Math.max(0.01, e.g.scale.x));
+
+    e.g.getWorldPosition(tV); tV.y -= 1.6*e.g.scale.x; tV.project(camera);
+    e.tag.textContent = label(i);
+    e.tag.className = 'tag' + (c>0.5 && st==='in' ? ' shop' : '');
+    e.tag.style.transform = `translate(${(tV.x+1)/2*innerWidth}px,${(1-tV.y)/2*innerHeight}px) translate(-50%,0)`;
+    e.tag.style.opacity = (S.phase!=='story' || st!=='in' || tV.z>1) ? 0 : 1;
+
+    e.g.getWorldPosition(tV); tV.y += 0.7; tV.project(camera);
+    e.sky.textContent = label(i);
+    e.sky.style.transform = `translate(${(tV.x+1)/2*innerWidth}px,${(1-tV.y)/2*innerHeight}px) translate(-50%,-100%)`;
+    e.sky.style.opacity = isAside ? (S.phase==='end' ? 1 : 0.55) : 0;
+  });
+  threadMat.opacity += ((S.phase==='end' ? 0.3 : 0) - threadMat.opacity)*0.03;
+
+  camera.position.y += ((2 + endMix*1.2) - camera.position.y)*0.02;
+  camera.lookAt(0, endMix*1.1, 0);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+resize(); ui(); frame();
+}
+</script>
+</body>
+</html>
