@@ -138,6 +138,7 @@ const E = [
 const RANK_SCORE = [6, 2, 8, 4, 1, 9, 5, 3, 7]; // fake premium scores, lower = better
 const N = E.length;
 
+const FX = { turnTo(){}, resize(){}, thread(){}, clearThread(){} };
 let S, busy = false;
 function reset(){
   S = { phase:'intro', node:null, page:0, state:E.map(()=>'in'), seenSex:false, seenCond:E.map(()=>false),
@@ -206,7 +207,7 @@ function go(id){
   if (n.onEnter) n.onEnter();
   const st = $('#story'); st.classList.add('fade');
   setTimeout(()=>{ drawStory(); st.classList.remove('fade'); }, reduce ? 0 : 280);
-  turnTo(n.e);
+  FX.turnTo(n.e);
   ui();
 }
 function drawStory(){
@@ -241,9 +242,8 @@ function finish(kind){
   $('#story').hidden = true;
   drawDebrief();
   $('#debrief').hidden = false; $('#debrief').scrollTop = 0;
-  const pts = embryos.filter((_,k)=>S.state[k]==='aside').map(e=>e.ghost);
-  threadGeo.setFromPoints(pts.length>1 ? pts : [new THREE.Vector3(), new THREE.Vector3()]);
-  ui(); resize();
+  FX.thread();
+  ui(); FX.resize();
 }
 function drawDebrief(){
   const k = S.ending, p = S.pick;
@@ -294,6 +294,29 @@ function drawDebrief(){
     <button class="again" data-act="restart">play again</button>`;
 }
 
+/* top bar + lab-to-store colors */
+function commerceTarget(){ return S.phase!=='story' ? 0 : (S.premium ? 1 : Math.min(0.75, S.used*0.16)); }
+function ui(){
+  const shop = commerceTarget()>0.45;
+  const r = document.documentElement.style;
+  r.setProperty('--ink', shop ? '#20160F' : '#E6F0EE');
+  r.setProperty('--muted', shop ? '#6B5546' : '#9DB3AF');
+  r.setProperty('--bg', shop ? '#EFE5DA' : '#050B12');
+  $('#brand').innerHTML = S.phase==='end' ? 'terms of inheritance' : S.premium ? '<b>meridian fertility PREMIUM</b>' : shop ? '<b>meridian fertility</b>, personalized' : 'meridian fertility';
+  const left = inDish().length;
+  $('#count').textContent = S.phase!=='story' ? '' : left+' of '+N+' left' + (shop ? ', '+S.used+' changes to your order' : '');
+}
+
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const act = b.dataset.act;
+  if (act==='begin'){ S.phase='story'; $('#title').hidden=true; $('#story').hidden=false; S.node=null; go('start'); FX.resize(); }
+  if (act==='choose') tickThen(+b.dataset.k);
+  if (act==='restart'){ reset(); $('#debrief').hidden=true; $('#title').hidden=false; FX.clearThread(); ui(); FX.resize(); }
+});
+
+const HAS3D = typeof THREE!=='undefined' && (()=>{ try{ const c=document.createElement('canvas'); return !!(c.getContext('webgl')||c.getContext('experimental-webgl')); }catch(e){ return false; } })();
+if (HAS3D) { try {
 /* 3D scene */
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -403,26 +426,7 @@ addEventListener('resize', resize);
 function shortestTo(from, to){ let d=(to-from)%(Math.PI*2); if(d>Math.PI)d-=Math.PI*2; if(d<-Math.PI)d+=Math.PI*2; return from+d; }
 function turnTo(i){ if (i==null || i<0) return; yawTarget = shortestTo(yaw, Math.atan2(-embryos[i].base.x, embryos[i].base.z)); }
 
-/* top bar + lab-to-store colors */
-function commerceTarget(){ return S.phase!=='story' ? 0 : (S.premium ? 1 : Math.min(0.75, S.used*0.16)); }
-function ui(){
-  const shop = commerceTarget()>0.45;
-  const r = document.documentElement.style;
-  r.setProperty('--ink', shop ? '#20160F' : '#E6F0EE');
-  r.setProperty('--muted', shop ? '#6B5546' : '#9DB3AF');
-  r.setProperty('--bg', shop ? '#EFE5DA' : '#050B12');
-  $('#brand').innerHTML = S.phase==='end' ? 'terms of inheritance' : S.premium ? '<b>meridian fertility PREMIUM</b>' : shop ? '<b>meridian fertility</b>, personalized' : 'meridian fertility';
-  const left = inDish().length;
-  $('#count').textContent = S.phase!=='story' ? '' : left+' of '+N+' left' + (shop ? ', '+S.used+' changes to your order' : '');
-}
 
-document.addEventListener('click', e=>{
-  const b = e.target.closest('[data-act]'); if(!b) return;
-  const act = b.dataset.act;
-  if (act==='begin'){ S.phase='story'; $('#title').hidden=true; $('#story').hidden=false; S.node=null; go('start'); resize(); }
-  if (act==='choose') tickThen(+b.dataset.k);
-  if (act==='restart'){ reset(); $('#debrief').hidden=true; $('#title').hidden=false; threadMat.opacity=0; ui(); resize(); }
-});
 
 /* animation */
 let commerce = 0, endMix = 0;
@@ -500,7 +504,13 @@ function frame(){
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
-resize(); ui(); frame();
+FX.turnTo = turnTo; FX.resize = resize;
+FX.thread = ()=>{ const pts = embryos.filter((_,k)=>S.state[k]==='aside').map(e=>e.ghost);
+  threadGeo.setFromPoints(pts.length>1 ? pts : [new THREE.Vector3(), new THREE.Vector3()]); };
+FX.clearThread = ()=>{ threadMat.opacity = 0; };
+resize(); frame();
+} catch(err){ console.error('3D failed, running without it', err); $('#stage').innerHTML=''; } }
+ui();
 }
 </script>
 </body>
